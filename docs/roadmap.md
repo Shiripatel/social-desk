@@ -2,9 +2,9 @@
 
 ## Done
 
-- Social Desk page with a page for each platform: X, LinkedIn, Instagram, Threads, Facebook, Bluesky.
+- Social Desk page with a page for each platform: X, Instagram, LinkedIn.
 - Automatic split on paste: one post when the notes fit, a split when they do not.
-- One-click posting through the Typefully connector for X, LinkedIn, Threads, and Bluesky.
+- One-click posting through the Typefully connector for X and LinkedIn.
 - Rule sets for Market news, Tech news, and Personal posts, saved to the Claude account.
 - Numbered threads, 1 or 2 hashtags, and a footer line on price-level tweets.
 - LinkedIn post from the same notes.
@@ -29,7 +29,7 @@
 - **Scheduled morning run.** Pick up the day's notes from one fixed place and prepare the posts with no manual paste.
 - **Best hours from real data.** Read follower activity from analytics instead of typing the hours in.
 - **Voice-over for reels.** Add a spoken track to the short videos.
-- **More platforms.** Threads, Bluesky, YouTube Shorts.
+- **More platforms.** Threads, Facebook, Bluesky, YouTube Shorts.
 
 ## Open questions
 
