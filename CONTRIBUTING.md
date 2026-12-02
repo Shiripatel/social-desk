@@ -6,7 +6,7 @@ Help is welcome. This project is small, so the process is simple.
 
 - Pick an item from [`docs/roadmap.md`](docs/roadmap.md).
 - Add support for a new platform (LinkedIn, Instagram, Threads, and so on).
-- Improve the starter rules in `desk/index.html`.
+- Improve the starter rule sets in `desk/index.html`.
 - Report a bug or suggest an idea by opening an issue.
 
 ## How to send a change
