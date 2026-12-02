@@ -34,13 +34,22 @@ If you open `index.html` straight from disk, the layout and the editing still wo
 ### Known limits
 
 - **Posting is one click per tweet.** The page fills in the text on x.com. It cannot press Post for you.
-- **No pictures through X links.** Add an image to a card, press **Copy image**, and paste it into the X box.
+- **No pictures through X links.** Press **Make card image** or add your own image, press **Copy image**, and paste it into the X box.
 - **No live price charts.** Artifact pages cannot fetch data from the internet. A market data connector is the likely fix.
 - **No fresh news.** Claude inside the page cannot search the web. It only uses what you paste.
 
 ## The skill (`skills/split-and-tweet/SKILL.md`)
 
-This is the hands-off route. In a Claude chat with the Chrome extension connected, paste your content and say "tweet this". Claude splits it, checks each tweet's length, and posts each one on X.
+This is the hands-off route. In a Claude chat with a posting connector such as Typefully connected to your X account, paste your content or a link and say "tweet this". Claude:
+
+- reads a link and writes a tweet about it,
+- splits a mixed block into separate tweets, or turns one long piece into a numbered thread (1/N),
+- adds one line of sourced, recent context where a tweet is thin,
+- uses 1 or 2 relevant hashtags,
+- makes a simple card image for very short tweets, and posts without one if that fails,
+- queues the posts at least 5 minutes apart and stays under 40 a day.
+
+It posts through X's API route only. See [`docs/x-rules.md`](docs/x-rules.md) for the X rules behind these choices.
 
 ## Roadmap
 

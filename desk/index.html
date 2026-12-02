@@ -31,6 +31,7 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
+[hidden]{display:none !important}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;line-height:1.5}
 .wrap{max-width:1180px;margin:0 auto;padding:20px 16px 48px;display:flex;flex-direction:column;gap:18px}
@@ -127,7 +128,8 @@ button[disabled]{opacity:.5;cursor:not-allowed}
         <button id="addTweet" type="button">Add a blank tweet</button>
         <button id="clearTweets" type="button">Remove all tweets</button>
       </div>
-      <p class="note">Open in X fills in the text on x.com and you press Post there. X links cannot carry pictures, so for a chart use Copy image here and paste it into the X box. Pictures stay in this tab only and are not saved.</p>
+      <p class="note">Open in X fills in the text on x.com and you press Post there. X links cannot carry pictures, so use Make card image or Add image, then Copy image, and paste it into the X box. For a thread, post the first tweet, then reply to it with the next one. Pictures stay in this tab only and are not saved.</p>
+      <p class="note">Pace yourself: X allows free accounts 50 posts a day, counted in half-hour windows. Leave about 5 minutes between tweets.</p>
     </div>
   </div>
 </div>
@@ -142,7 +144,8 @@ var STARTER_RULES = [
   "Merge very short points on a similar theme into one tweet.",
   "Use only my facts and numbers. Do not add news, numbers, or opinions of your own.",
   "Simple words. Sentence case, not all caps. Use the bullet sign (•) when a tweet has more than one point.",
-  "Add 1 to 3 fitting hashtags at the end if there is room.",
+  "Add 1 or 2 hashtags at the end, never more. For stock market tweets use the index or company name (#Nifty, #Reliance) or #StockMarket.",
+  "If the notes are one long piece on one topic, make a numbered thread. Start each tweet with 1/N, 2/N and so on. The first tweet must make sense alone.",
   "Mark a tweet as technical when it gives price levels, support, resistance, or a breakout for one stock."
 ];
 var EXAMPLE_NOTES = "COMMODITIES\n\nBrent Steady Near $95/bbl After Overnight 5% Rally\n\nGold Falls As Strong US Jobs Data Lifts Dollar & Yields\n\nGLOBAL HEADLINES\n\nMusk's Starlink Spectrum Push Faces Opposition\n\nReliance holds the key .. if it breaks 1382/1374 levels further selling can be seen";
@@ -279,6 +282,42 @@ function toPng(blob){
     img.src = url;
   });
 }
+function wrapLines(ctx, text, maxW){
+  var out = [];
+  text.split("\n").forEach(function(par){
+    if (!par.trim()){ if (out.length && out[out.length - 1] !== "") out.push(""); return; }
+    var line = "";
+    par.trim().split(/\s+/).forEach(function(w){
+      var tryLine = line ? line + " " + w : w;
+      if (ctx.measureText(tryLine).width > maxW && line){ out.push(line); line = w; } else { line = tryLine; }
+    });
+    out.push(line);
+  });
+  while (out.length && out[out.length - 1] === "") out.pop();
+  return out;
+}
+/* Draws a plain 1600 x 900 text card from the tweet. Hashtags and links are left off the picture. */
+function makeCard(t, done, fail){
+  var body = t.text.replace(/https?:\/\/\S+/g, "").replace(/(^|\s)#[\w\u00C0-\uFFFF]+/g, "$1").replace(/[ \t]+\n/g, "\n").trim();
+  if (!body){ fail("Write some text first."); return; }
+  var W = 1600, H = 900, pad = 120, c = document.createElement("canvas"); c.width = W; c.height = H;
+  var ctx = c.getContext("2d");
+  ctx.fillStyle = "#0f2a2e"; ctx.fillRect(0, 0, W, H);
+  ctx.fillStyle = "#4fb8ae"; ctx.fillRect(0, 0, W, 16);
+  ctx.textBaseline = "top";
+  ctx.font = "600 34px Archivo, Arial, sans-serif"; ctx.fillStyle = "#4fb8ae";
+  ctx.fillText(String(t.label || "").toUpperCase().slice(0, 48), pad, 96);
+  var size = 76, lines, lh, room = H - 190 - 110;
+  do {
+    ctx.font = "500 " + size + "px 'IBM Plex Sans', Arial, sans-serif";
+    lines = wrapLines(ctx, body, W - pad * 2); lh = Math.round(size * 1.32);
+    size -= 4;
+  } while (lines.length * lh > room && size > 26);
+  ctx.fillStyle = "#f2f5f3";
+  var y = 190 + Math.max(0, Math.round((room - lines.length * lh) / 2));
+  lines.forEach(function(l){ ctx.fillText(l, pad, y); y += l === "" ? Math.round(lh * 0.5) : lh; });
+  c.toBlob(function(b){ b ? done(b) : fail("The picture could not be made."); }, "image/png");
+}
 function renderTweets(){
   var box = $("tweets"); box.textContent = "";
   $("exampleBanner").hidden = !state.example;
@@ -323,6 +362,13 @@ function renderTweets(){
     var pick = el("label", "btn", images[t.id] ? "Change image" : "Add image"); pick.htmlFor = fileId; pick.tabIndex = 0;
     pick.addEventListener("keydown", function(ev){ if (ev.key === "Enter" || ev.key === " "){ ev.preventDefault(); file.click(); } });
 
+    var mk = el("button", "", "Make card image"); mk.type = "button"; mk.hidden = !!images[t.id];
+    mk.addEventListener("click", function(){
+      makeCard(t, function(blob){
+        images[t.id] = { blob:blob, url:URL.createObjectURL(blob) }; renderTweets();
+      }, function(msg){ note.textContent = msg; });
+    });
+
     var shorten = el("button", "", "Shorten to fit"); shorten.type = "button";
     shorten.hidden = xLength(t.text) <= LIMIT || !sampleFn;
     shorten.addEventListener("click", function(){ shortenTweet(t, shorten, note); });
@@ -335,7 +381,7 @@ function renderTweets(){
       renderTweets(); renderSummary(); scheduleSave();
     });
 
-    var actions = el("div", "row"); actions.append(open, copy, pick, file, shorten, del);
+    var actions = el("div", "row"); actions.append(open, copy, pick, file, mk, shorten, del);
     card.append(head, ta);
 
     if (images[t.id]){

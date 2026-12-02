@@ -4,14 +4,20 @@
 
 - Tweet Desk page: paste notes, split by rules, edit cards, open each tweet in X.
 - Editable rules saved to the Claude account.
-- `split-and-tweet` skill for posting through Chrome from a Claude chat.
+- `split-and-tweet` skill for use in a Claude chat: handles links, big blocks, and threads, adds sourced context, and queues posts with safe gaps.
+- Card image maker on each tweet card.
+- Starter rules for hashtags (1 or 2) and numbered threads.
+- X rules written down in [`x-rules.md`](x-rules.md).
 
 ## Next
 
-- **Auto-posting.** Post or queue tweets from the page through a posting connector (for example Typefully), with a gap between tweets so the account does not look like spam.
+- **Auto-posting from the page.** Queue tweets through an API-based posting connector (for example Typefully), with a 5 minute gap and a 40 a day cap.
+- **Link mode in the page.** Paste a link and get a tweet about it. Needs a way for the page to read web pages.
 - **LinkedIn.** A second output per split: one longer post made from the same notes.
 - **Charts for technical tweets.** Pull price data through a market data connector and draw the chart on the card.
-- **Fresh news.** Add a line of recent, sourced news to short tweets.
+- **Fresh news in the page.** The skill can already add a sourced line. The page cannot search the web yet.
+- **Best time to post.** Queue posts for the hours when followers are most active.
+- **Duplicate check.** Warn when a tweet is nearly the same as one already posted.
 
 ## Later
 
