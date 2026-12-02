@@ -149,15 +149,17 @@ td.when{font-family:var(--font-mono);font-size:12px;white-space:nowrap;font-vari
           </div>
           <div class="status" id="status" role="status" aria-live="polite"></div>
         </section>
-        <div class="summary" id="summary"></div>
+        <div class="row" id="queueRow">
+          <button class="primary" id="queueBtn" type="button">Post all with one click</button>
+          <div class="summary" id="summary"></div>
+        </div>
+        <div class="status" id="queueStatus" role="status" aria-live="polite"></div>
         <div class="banner" id="exampleBanner" hidden>These are example posts so you can see how the desk works. They are replaced when you paste your own notes.</div>
         <div class="posts" id="posts"></div>
         <div class="row">
-          <button class="primary" id="queueBtn" type="button" hidden>Post all with one click</button>
           <button id="addPost" type="button">Add a blank post</button>
           <button id="clearPosts" type="button">Remove all posts</button>
         </div>
-        <div class="status" id="queueStatus" role="status" aria-live="polite"></div>
         <p class="note" id="pNote"></p>
       </div>
 
@@ -246,26 +248,14 @@ var PLATFORMS = [
     open:function(t){ return "https://x.com/intent/post?text=" + enc(t); },
     style:"Short and direct. 1 or 2 hashtags at the end, never more.",
     note:"Open in X fills in the text on x.com and you press Post there. Links cannot carry pictures, so use Make card image or Add image, then Copy image, and paste it into the post box. For a thread, post the first one, then reply to it with the next." },
-  { id:"linkedin", name:"LinkedIn", limit:3000, count:plainLength, prefill:true, openLabel:"Open in LinkedIn",
-    open:function(t){ return "https://www.linkedin.com/feed/?shareActive=true&text=" + enc(t); },
-    style:"Write 120 to 200 words. Start with one short line that says the main point. Then 3 to 5 short bullets with the • sign. End with 3 to 5 hashtags.",
-    note:"Open in LinkedIn starts a new post with the text filled in. You press Post there. If the text does not appear, use Copy text and paste it." },
   { id:"instagram", name:"Instagram", limit:2200, count:plainLength, prefill:false, openLabel:"Open Instagram",
     open:function(){ return "https://www.instagram.com/"; },
     style:"Write a caption. One strong first line, then 2 to 4 short lines. End with up to 5 hashtags.",
     note:"Instagram needs a picture and has no link that fills in a post. Press Make card image and Copy image, copy the caption with Copy text, then press Open Instagram and paste both." },
-  { id:"threads", name:"Threads", limit:500, count:plainLength, prefill:true, openLabel:"Open in Threads",
-    open:function(t){ return "https://www.threads.net/intent/post?text=" + enc(t); },
-    style:"Short and conversational. At most 1 hashtag.",
-    note:"Open in Threads fills in the text and you press Post there." },
-  { id:"facebook", name:"Facebook", limit:63206, count:plainLength, prefill:false, openLabel:"Open Facebook",
-    open:function(){ return "https://www.facebook.com/"; },
-    style:"Friendly tone. 2 to 4 short paragraphs. Hashtags are not needed.",
-    note:"Facebook has no link that fills in a post. Press Copy text, then Open Facebook, and paste it into a new post." },
-  { id:"bluesky", name:"Bluesky", limit:300, count:plainLength, prefill:true, openLabel:"Open in Bluesky",
-    open:function(t){ return "https://bsky.app/intent/compose?text=" + enc(t); },
-    style:"Short and direct. At most 1 hashtag.",
-    note:"Open in Bluesky fills in the text and you press Post there." }
+  { id:"linkedin", name:"LinkedIn", limit:3000, count:plainLength, prefill:true, openLabel:"Open in LinkedIn",
+    open:function(t){ return "https://www.linkedin.com/feed/?shareActive=true&text=" + enc(t); },
+    style:"Write 120 to 200 words. Start with one short line that says the main point. Then 3 to 5 short bullets with the • sign. End with 3 to 5 hashtags.",
+    note:"Open in LinkedIn starts a new post with the text filled in. You press Post there. If the text does not appear, use Copy text and paste it." }
 ];
 var TOOLS = [ {id:"rules", name:"Rules"}, {id:"setup", name:"Settings"}, {id:"log", name:"Log"} ];
 function platform(id){ for (var i = 0; i < PLATFORMS.length; i += 1) if (PLATFORMS[i].id === id) return PLATFORMS[i]; return null; }
@@ -651,7 +641,7 @@ function renderPlatform(){
   $("pHint").textContent = "Up to " + p.limit.toLocaleString("en-US") + " characters a post. Notes that fit become one post. Longer notes are split for you.";
   $("pNote").textContent = p.note + " Pictures stay in this tab only and are not saved.";
   $("splitBtn").hidden = !sampleFn; $("rewriteBtn").hidden = !sampleFn;
-  $("queueBtn").hidden = !mcpNs || !TF_KEYS[p.id] || state.example || !waitingUnits(p.id).length;
+  $("queueBtn").hidden = !TF_KEYS[p.id];
   $("rewriteBtn").textContent = "Rewrite as one " + p.name + " post";
   var showExample = state.example && p.id === "x";
   $("exampleBanner").hidden = !showExample;
@@ -903,7 +893,7 @@ async function shortenPost(t, p, btn, note){
 
 /* ---------- one-click posting through the Typefully connector ---------- */
 var TYPEFULLY = "Typefully - Social Media Scheduler";
-var TF_KEYS = { x: "x", linkedin: "linkedin", threads: "threads", bluesky: "bluesky" };
+var TF_KEYS = { x: "x", linkedin: "linkedin" };
 var mcpNs = null, queueing = false;
 function qStatus(text, err){ var s = $("queueStatus"); s.className = "status" + (err ? " err" : ""); s.textContent = text; }
 /* Typefully answers with a line of text followed by JSON; take the JSON part. */
@@ -935,9 +925,11 @@ function waitingUnits(pid){
   return units;
 }
 async function queueAll(){
-  var p = platform(state.view); if (!p || !mcpNs || !TF_KEYS[p.id] || queueing || state.example) return;
+  var p = platform(state.view); if (!p || !TF_KEYS[p.id] || queueing) return;
+  if (!mcpNs){ qStatus("One-click posting works only when this page is open inside Claude, with the Typefully connector added. Use the Open button on each post instead.", true); return; }
+  if (state.example){ qStatus("Paste your own notes first. The example posts are not sent."); return; }
   var units = waitingUnits(p.id);
-  if (!units.length){ qStatus("There are no waiting posts to send."); return; }
+  if (!units.length){ qStatus("There are no waiting posts to send. Paste notes above to make some."); return; }
   if (units.some(function(u){ return u.some(function(t){ return p.count(t.text) > p.limit; }); })){ qStatus("One or more posts are over the limit. Shorten them first.", true); return; }
   if (p.id === "x"){
     var room = state.pace.cap - todayCount("x");

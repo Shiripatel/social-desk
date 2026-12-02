@@ -16,10 +16,10 @@ You paste your notes once. Claude writes separate tweets and a LinkedIn post usi
 
 ### What it does
 
-- **A page for each platform.** Pick X, LinkedIn, Instagram, Threads, Facebook, or Bluesky from the side rail.
+- **A page for each platform.** Pick X, Instagram, or LinkedIn from the side rail.
 - **Paste and it is done.** Notes that fit the platform's limit become one post. Longer notes are split for you, with no button to press.
 - **Split by topic or rewrite.** Two optional buttons ask Claude to split short notes by topic, or to rewrite the notes as one post in that platform's style.
-- **Post all with one click.** Queues every waiting post through the Typefully connector, spaced by your gap. Works for X, LinkedIn, Threads, and Bluesky.
+- **Post all with one click.** Queues every waiting post through the Typefully connector, spaced by your gap. Works for X and LinkedIn. The button is always shown and tells you what is missing if it cannot post.
 - **Threads.** One long piece becomes a numbered series (1/N), queued together.
 - **Rule sets.** Separate rules for Market news, Tech news, and Personal posts, plus one style line per platform.
 - **Footer line.** Posts that give price levels get a line such as "Views are personal, not investment advice."
@@ -48,7 +48,7 @@ Outside Claude (for example on GitHub Pages) the page still works: long notes ar
 ### Known limits
 
 - **One-click posting sends text only.** Pictures cannot be attached from the page yet.
-- **Instagram and Facebook are by hand.** They have no link that fills in a post, and Typefully does not post to them.
+- **Instagram is by hand.** It has no link that fills in a post, and Typefully does not post to it.
 - **No pictures through links.** Use **Copy image** and paste the picture into the post box.
 - **No live price charts.** Artifact pages cannot fetch data from the internet.
 - **No fresh news and no link reading in the page.** Claude inside the page cannot search the web. The skill can.
