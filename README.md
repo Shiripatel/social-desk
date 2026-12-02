@@ -16,37 +16,43 @@ You paste your notes once. Claude writes separate tweets and a LinkedIn post usi
 
 ### What it does
 
-- **Split into tweets.** Each tweet is a card with a live character count. Edit, shorten, or remove any card.
-- **Threads.** One long piece becomes a numbered thread (1/N).
-- **Write a LinkedIn post.** One longer post from the same notes, with its own rules.
-- **Rule sets.** Separate rules for Market news, Tech news, and Personal posts. Add your own sets.
-- **Footer line.** Tweets that give price levels get a line such as "Views are personal, not investment advice."
-- **Card images.** Make a clean text picture for a tweet in one click.
-- **Pacing.** Each waiting tweet shows a suggested time, based on your gap (5 minutes to start) and your daily cap (40 to start).
-- **Best hours.** Enter your best posting hours and the desk shows whether now is inside them.
-- **Repeat check.** A tweet that is nearly the same as one you already opened, or as another tweet in the list, is flagged.
-- **Log.** Every post you open in X or LinkedIn is recorded. Copy the log as CSV.
+- **A page for each platform.** Pick X, LinkedIn, Instagram, Threads, Facebook, or Bluesky from the side rail.
+- **Paste and it is done.** Notes that fit the platform's limit become one post. Longer notes are split for you, with no button to press.
+- **Split by topic or rewrite.** Two optional buttons ask Claude to split short notes by topic, or to rewrite the notes as one post in that platform's style.
+- **Post all with one click.** Queues every waiting post through the Typefully connector, spaced by your gap. Works for X, LinkedIn, Threads, and Bluesky.
+- **Threads.** One long piece becomes a numbered series (1/N), queued together.
+- **Rule sets.** Separate rules for Market news, Tech news, and Personal posts, plus one style line per platform.
+- **Footer line.** Posts that give price levels get a line such as "Views are personal, not investment advice."
+- **Card images.** Make a clean text picture for a post in one click (square for Instagram).
+- **Pacing for X.** Each waiting post shows a suggested time, based on your gap (5 minutes to start) and your daily cap (40 to start).
+- **Repeat check.** A post that is nearly the same as one you already sent is flagged.
+- **Log.** Every post you open or queue is recorded. Copy the log as CSV.
 
 ### How to post
 
-Press **Open in X** or **Open in LinkedIn**. The site opens with the text filled in and you press Post there. The desk never posts for you, which keeps it inside X's automation rules.
+- **One click:** press **Post all with one click**. The desk schedules the posts in Typefully, which posts them through each platform's official API. Your account for that platform must be connected in Typefully.
+- **By hand:** press a post's **Open** button. The site opens with the text filled in and you press Post there.
+
+The desk never clicks through a social site for you, which keeps it inside X's automation rules.
 
 ### How to run it
 
 The page is built to run as a **Claude artifact**. It uses three things Claude provides to artifact pages:
 
-- `sample` asks Claude to write the posts.
+- `sample` asks Claude to split and rewrite the notes.
 - `db` and `user` save your rules, settings, posts, and log to your Claude account.
+- `mcp` calls the Typefully connector for one-click posting.
 
-If you open `index.html` straight from disk, everything except the writing still works, and your data is kept in the browser. The writing buttons need Claude.
+Outside Claude (for example on GitHub Pages) the page still works: long notes are split by paragraph instead of by topic, your data is kept in the browser, and you post by hand.
 
 ### Known limits
 
-- **You press Post yourself.** One click per post.
+- **One-click posting sends text only.** Pictures cannot be attached from the page yet.
+- **Instagram and Facebook are by hand.** They have no link that fills in a post, and Typefully does not post to them.
 - **No pictures through links.** Use **Copy image** and paste the picture into the post box.
 - **No live price charts.** Artifact pages cannot fetch data from the internet.
 - **No fresh news and no link reading in the page.** Claude inside the page cannot search the web. The skill can.
-- **The log records opens, not posts.** It cannot see whether you pressed Post on the other site.
+- **The log records opens and queued posts.** It cannot see whether you pressed Post on the other site.
 - **Best hours are yours to enter.** The page has no access to your follower data.
 
 ## The skill (`skills/split-and-tweet/SKILL.md`)

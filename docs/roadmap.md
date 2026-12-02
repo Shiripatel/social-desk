@@ -2,7 +2,9 @@
 
 ## Done
 
-- Social Desk page: paste notes, split by rules, edit cards, open each post in X or LinkedIn.
+- Social Desk page with a page for each platform: X, LinkedIn, Instagram, Threads, Facebook, Bluesky.
+- Automatic split on paste: one post when the notes fit, a split when they do not.
+- One-click posting through the Typefully connector for X, LinkedIn, Threads, and Bluesky.
 - Rule sets for Market news, Tech news, and Personal posts, saved to the Claude account.
 - Numbered threads, 1 or 2 hashtags, and a footer line on price-level tweets.
 - LinkedIn post from the same notes.
@@ -15,7 +17,7 @@
 
 ## Next
 
-- **Auto-posting from the page.** Queue posts through an API-based posting connector (for example Typefully), using the gap and cap already in Settings.
+- **Pictures in one-click posts.** Attach the card image when queuing through the connector.
 - **Short reel videos.** Turn a news item into a 15 to 30 second vertical video (text slides, simple motion, captions) for X and Instagram.
 - **Instagram.** Post the card image or the reel with a caption. Instagram needs a business or creator account and its own API route.
 - **Charts for technical tweets.** Pull price data through a market data connector and draw the chart on the card.
