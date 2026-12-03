@@ -36,6 +36,17 @@ X publishes no per-minute number, so this project uses its own safe settings:
 
 X sets no hard limit. Most 2026 guides agree that 1 or 2 relevant hashtags work best and that more than two tends to cut reach. This project uses 1 or 2 per tweet.
 
+For Indian stock market tweets the rule is exactly two, one broad and one specific:
+
+| Tweet is about | Broad tag | Specific tag |
+| --- | --- | --- |
+| A Nifty 50 company | #Nifty50 | company name |
+| A bank or the RBI | #BankNifty | bank name or #RBI |
+| An exchange or regulator story | #NSE or #BSE | #SEBI |
+| Anything else | #StockMarketIndia | company or topic name |
+
+A fixed block of the same tags on every tweet is avoided on purpose: it pushes each tweet past two hashtags, and repeated identical tags can look like spam.
+
 ## Content
 
 - No duplicate or near-duplicate posts.

@@ -260,16 +260,20 @@ var PLATFORMS = [
 var TOOLS = [ {id:"rules", name:"Rules"}, {id:"setup", name:"Settings"}, {id:"log", name:"Log"} ];
 function platform(id){ for (var i = 0; i < PLATFORMS.length; i += 1) if (PLATFORMS[i].id === id) return PLATFORMS[i]; return null; }
 
+var TONE_RULE = "Start each post with one line made of a colour dot, a tag, and the company or topic name, like: 🟢 +ve | Cyient. Then give the headline on the next line. Use 🟢 +ve for good news for the company (order win, approval, expansion), 🔴 -ve for bad news (fine, penalty, adverse court order), and 🟡 Watch for pending or mixed news (board meeting, fund raise, clarification). The tag describes the news only, never where the share price will go. Use no other icons.";
+var WHY_RULE = "After the headline, add one short line that starts with \"Why it matters:\" and says what the news changes for the company or the market. Build it only from facts in my notes. If the notes give no basis for it, leave the line out. Never say where the share price will go.";
 var THREAD_RULE = "If the notes are one long piece on one topic, make a numbered series. Start each post with 1/N, 2/N and so on. The first post must make sense alone.";
 var PLAIN_RULE = "Simple words. Sentence case, not all caps. Use the bullet sign (•) when a post has more than one point.";
 var STARTER_SETS = [
   { name: "Market news", rules: [
+    TONE_RULE,
+    WHY_RULE,
     "One post per section. In a mixed headlines section, make one post per company or person.",
     "Put two or more points about the same company in one post.",
     "Merge very short points on a similar theme into one post.",
     "Use only my facts and numbers. Do not add news, numbers, or opinions of your own.",
     PLAIN_RULE,
-    "For hashtags use the index or company name (#Nifty, #Reliance) or #StockMarket.",
+    "Use exactly two hashtags: one broad and one specific. Broad: #Nifty50 for a Nifty 50 company, #BankNifty for a bank or the RBI, #NSE or #BSE for an exchange or regulator story, #StockMarketIndia for anything else. Specific: the company or topic name.",
     THREAD_RULE,
     "Mark a post as technical when it gives price levels, support, resistance, or a breakout for one stock."
   ]},
@@ -293,8 +297,8 @@ var STARTER_SETS = [
 var DEFAULT_FOOTER = "Views are personal, not investment advice.";
 var EXAMPLE_NOTES = "COMMODITIES\n\nBrent Steady Near $95/bbl After Overnight 5% Rally\n\nGold Falls As Strong US Jobs Data Lifts Dollar & Yields\n\nGLOBAL HEADLINES\n\nMusk's Starlink Spectrum Push Faces Opposition\n\nReliance holds the key .. if it breaks 1382/1374 levels further selling can be seen";
 var EXAMPLE_POSTS = [
-  {label:"Commodities", technical:false, text:"Commodities:\n\n• Brent steady near $95/bbl after overnight 5% rally\n• Gold falls as strong US jobs data lifts dollar and yields\n\n#Brent #Gold"},
-  {label:"Starlink", technical:false, text:"Musk's Starlink spectrum push faces opposition\n\n#Starlink"},
+  {label:"Commodities", technical:false, text:"🟡 Watch | Commodities\n\n• Brent steady near $95/bbl after overnight 5% rally\n• Gold falls as strong US jobs data lifts dollar and yields\n\n#Brent #Gold"},
+  {label:"Starlink", technical:false, text:"🔴 -ve | Starlink\nMusk's Starlink spectrum push faces opposition\n\n#StockMarketIndia #Starlink"},
   {label:"Reliance levels", technical:true, text:"Reliance holds the key.\n\nIf it breaks the 1382/1374 levels, further selling can be seen.\n\nViews are personal, not investment advice.\n\n#Reliance #Nifty"}
 ];
 
@@ -395,7 +399,7 @@ function snapshot(){
   var posts = {};
   PLATFORMS.forEach(function(p){ posts[p.id] = state.example ? [] : packPosts(state.posts[p.id]); });
   return {
-    v: 3,
+    v: 5,
     sets: state.sets.map(function(s){ return { name: s.name, rules: s.rules.map(function(r){ return {text:r.text, on:!!r.on}; }) }; }),
     active: state.active, styles: state.styles,
     footer: { on: !!state.footer.on, text: state.footer.text },
@@ -405,9 +409,11 @@ function snapshot(){
     log: state.log.map(function(e){ return {t:e.t, p:e.p, s:e.s, id:e.id}; })
   };
 }
+var OLD_TAG_RULE = "For hashtags use the index or company name (#Nifty, #Reliance) or #StockMarket.";
+var NEW_TAG_RULE = "Use exactly two hashtags: one broad and one specific. Broad: #Nifty50 for a Nifty 50 company, #BankNifty for a bank or the RBI, #NSE or #BSE for an exchange or regulator story, #StockMarketIndia for anything else. Specific: the company or topic name.";
 function readRules(list){
   return (Array.isArray(list) ? list : []).filter(function(r){ return r && typeof r.text === "string"; })
-    .map(function(r){ return {id:uid(), text:r.text, on:r.on !== false}; });
+    .map(function(r){ return {id:uid(), text:r.text === OLD_TAG_RULE ? NEW_TAG_RULE : r.text, on:r.on !== false}; });
 }
 function readPosts(list){
   return (Array.isArray(list) ? list : []).filter(function(t){ return t && typeof t.text === "string"; })
@@ -422,6 +428,14 @@ function applyStored(d){
   } else if (Array.isArray(d.rules) && d.rules.length){
     state.sets = starterSets().concat([{ id: uid(), name: "Earlier rules", rules: readRules(d.rules) }]);
   }
+  if (!(d.v >= 4)) state.sets.forEach(function(s){
+    if (s.name === "Market news" && !s.rules.some(function(r){ return r.text === TONE_RULE; })) s.rules.unshift({id:uid(), text:TONE_RULE, on:true});
+  });
+  if (!(d.v >= 5)) state.sets.forEach(function(s){
+    if (s.name !== "Market news" || s.rules.some(function(r){ return r.text === WHY_RULE; })) return;
+    var at = s.rules.findIndex(function(r){ return r.text === TONE_RULE; });
+    s.rules.splice(at + 1, 0, {id:uid(), text:WHY_RULE, on:true});
+  });
   state.active = clamp(d.active, 0, state.sets.length - 1, 0);
   if (d.styles && typeof d.styles === "object") PLATFORMS.forEach(function(p){ if (typeof d.styles[p.id] === "string" && d.styles[p.id].trim()) state.styles[p.id] = d.styles[p.id].slice(0, 600); });
   if (typeof d.liRules === "string" && d.liRules.trim()) state.styles.linkedin = d.liRules.slice(0, 600);
@@ -610,6 +624,23 @@ function wrapLines(ctx, text, maxW){
   return out;
 }
 /* Draws a plain text card from the post. Square for Instagram, wide for the rest. Hashtags, links, and the footer are left off. */
+/* Brand mark for pictures this page draws itself. Never stamp it on someone else's picture. */
+var BRAND = { name: "Alpha Circle", handle: "@AlphaCircleIN", gold: "#c9a24a" };
+function drawBrand(ctx, x, y){
+  if (!BRAND.name) return;
+  var r = 17;
+  ctx.save();
+  ctx.strokeStyle = BRAND.gold; ctx.fillStyle = BRAND.gold; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(x + r, y + r, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x + r, y + r, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.textBaseline = "middle";
+  ctx.font = "600 30px Archivo, Arial, sans-serif"; ctx.fillStyle = "#f2f5f3";
+  ctx.fillText(BRAND.name, x + r * 2 + 16, y + r + 1);
+  var w = ctx.measureText(BRAND.name).width;
+  ctx.font = "400 26px 'IBM Plex Sans', Arial, sans-serif"; ctx.fillStyle = "#8fa5a3";
+  ctx.fillText(BRAND.handle, x + r * 2 + 16 + w + 18, y + r + 1);
+  ctx.restore();
+}
 function makeCard(t, pid, done, fail){
   var body = t.text.replace(/https?:\/\/\S+/g, "").replace(/(^|\s)#[\wÀ-￿]+/g, "$1");
   if (state.footer.text) body = body.split(state.footer.text).join("");
@@ -632,6 +663,7 @@ function makeCard(t, pid, done, fail){
   ctx.fillStyle = "#f2f5f3";
   var y = 190 + Math.max(0, Math.round((room - lines.length * lh) / 2));
   lines.forEach(function(l){ ctx.fillText(l, pad, y); y += l === "" ? Math.round(lh * 0.5) : lh; });
+  drawBrand(ctx, pad, H - 78);
   c.toBlob(function(b){ b ? done(b) : fail("The picture could not be made."); }, "image/png");
 }
 function renderPlatform(){
