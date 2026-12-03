@@ -269,7 +269,7 @@ var STARTER_SETS = [
     "Merge very short points on a similar theme into one post.",
     "Use only my facts and numbers. Do not add news, numbers, or opinions of your own.",
     PLAIN_RULE,
-    "For hashtags use the index or company name (#Nifty, #Reliance) or #StockMarket.",
+    "Use exactly two hashtags: one broad and one specific. Broad: #Nifty50 for a Nifty 50 company, #BankNifty for a bank or the RBI, #NSE or #BSE for an exchange or regulator story, #StockMarketIndia for anything else. Specific: the company or topic name.",
     THREAD_RULE,
     "Mark a post as technical when it gives price levels, support, resistance, or a breakout for one stock."
   ]},
@@ -405,9 +405,11 @@ function snapshot(){
     log: state.log.map(function(e){ return {t:e.t, p:e.p, s:e.s, id:e.id}; })
   };
 }
+var OLD_TAG_RULE = "For hashtags use the index or company name (#Nifty, #Reliance) or #StockMarket.";
+var NEW_TAG_RULE = "Use exactly two hashtags: one broad and one specific. Broad: #Nifty50 for a Nifty 50 company, #BankNifty for a bank or the RBI, #NSE or #BSE for an exchange or regulator story, #StockMarketIndia for anything else. Specific: the company or topic name.";
 function readRules(list){
   return (Array.isArray(list) ? list : []).filter(function(r){ return r && typeof r.text === "string"; })
-    .map(function(r){ return {id:uid(), text:r.text, on:r.on !== false}; });
+    .map(function(r){ return {id:uid(), text:r.text === OLD_TAG_RULE ? NEW_TAG_RULE : r.text, on:r.on !== false}; });
 }
 function readPosts(list){
   return (Array.isArray(list) ? list : []).filter(function(t){ return t && typeof t.text === "string"; })
