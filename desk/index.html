@@ -260,10 +260,12 @@ var PLATFORMS = [
 var TOOLS = [ {id:"rules", name:"Rules"}, {id:"setup", name:"Settings"}, {id:"log", name:"Log"} ];
 function platform(id){ for (var i = 0; i < PLATFORMS.length; i += 1) if (PLATFORMS[i].id === id) return PLATFORMS[i]; return null; }
 
+var TONE_RULE = "Start each post with one line made of a colour dot, a tag, and the company or topic name, like: 🟢 +ve | Cyient. Then give the headline on the next line. Use 🟢 +ve for good news for the company (order win, approval, expansion), 🔴 -ve for bad news (fine, penalty, adverse court order), and 🟡 Watch for pending or mixed news (board meeting, fund raise, clarification). The tag describes the news only, never where the share price will go. Use no other icons.";
 var THREAD_RULE = "If the notes are one long piece on one topic, make a numbered series. Start each post with 1/N, 2/N and so on. The first post must make sense alone.";
 var PLAIN_RULE = "Simple words. Sentence case, not all caps. Use the bullet sign (•) when a post has more than one point.";
 var STARTER_SETS = [
   { name: "Market news", rules: [
+    TONE_RULE,
     "One post per section. In a mixed headlines section, make one post per company or person.",
     "Put two or more points about the same company in one post.",
     "Merge very short points on a similar theme into one post.",
@@ -293,8 +295,8 @@ var STARTER_SETS = [
 var DEFAULT_FOOTER = "Views are personal, not investment advice.";
 var EXAMPLE_NOTES = "COMMODITIES\n\nBrent Steady Near $95/bbl After Overnight 5% Rally\n\nGold Falls As Strong US Jobs Data Lifts Dollar & Yields\n\nGLOBAL HEADLINES\n\nMusk's Starlink Spectrum Push Faces Opposition\n\nReliance holds the key .. if it breaks 1382/1374 levels further selling can be seen";
 var EXAMPLE_POSTS = [
-  {label:"Commodities", technical:false, text:"Commodities:\n\n• Brent steady near $95/bbl after overnight 5% rally\n• Gold falls as strong US jobs data lifts dollar and yields\n\n#Brent #Gold"},
-  {label:"Starlink", technical:false, text:"Musk's Starlink spectrum push faces opposition\n\n#Starlink"},
+  {label:"Commodities", technical:false, text:"🟡 Watch | Commodities\n\n• Brent steady near $95/bbl after overnight 5% rally\n• Gold falls as strong US jobs data lifts dollar and yields\n\n#Brent #Gold"},
+  {label:"Starlink", technical:false, text:"🔴 -ve | Starlink\nMusk's Starlink spectrum push faces opposition\n\n#StockMarketIndia #Starlink"},
   {label:"Reliance levels", technical:true, text:"Reliance holds the key.\n\nIf it breaks the 1382/1374 levels, further selling can be seen.\n\nViews are personal, not investment advice.\n\n#Reliance #Nifty"}
 ];
 
@@ -395,7 +397,7 @@ function snapshot(){
   var posts = {};
   PLATFORMS.forEach(function(p){ posts[p.id] = state.example ? [] : packPosts(state.posts[p.id]); });
   return {
-    v: 3,
+    v: 4,
     sets: state.sets.map(function(s){ return { name: s.name, rules: s.rules.map(function(r){ return {text:r.text, on:!!r.on}; }) }; }),
     active: state.active, styles: state.styles,
     footer: { on: !!state.footer.on, text: state.footer.text },
@@ -424,6 +426,9 @@ function applyStored(d){
   } else if (Array.isArray(d.rules) && d.rules.length){
     state.sets = starterSets().concat([{ id: uid(), name: "Earlier rules", rules: readRules(d.rules) }]);
   }
+  if (!(d.v >= 4)) state.sets.forEach(function(s){
+    if (s.name === "Market news" && !s.rules.some(function(r){ return r.text === TONE_RULE; })) s.rules.unshift({id:uid(), text:TONE_RULE, on:true});
+  });
   state.active = clamp(d.active, 0, state.sets.length - 1, 0);
   if (d.styles && typeof d.styles === "object") PLATFORMS.forEach(function(p){ if (typeof d.styles[p.id] === "string" && d.styles[p.id].trim()) state.styles[p.id] = d.styles[p.id].slice(0, 600); });
   if (typeof d.liRules === "string" && d.liRules.trim()) state.styles.linkedin = d.liRules.slice(0, 600);
