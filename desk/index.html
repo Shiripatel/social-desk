@@ -617,6 +617,23 @@ function wrapLines(ctx, text, maxW){
   return out;
 }
 /* Draws a plain text card from the post. Square for Instagram, wide for the rest. Hashtags, links, and the footer are left off. */
+/* Brand mark for pictures this page draws itself. Never stamp it on someone else's picture. */
+var BRAND = { name: "Alpha Circle", handle: "@AlphaCircleIN", gold: "#c9a24a" };
+function drawBrand(ctx, x, y){
+  if (!BRAND.name) return;
+  var r = 17;
+  ctx.save();
+  ctx.strokeStyle = BRAND.gold; ctx.fillStyle = BRAND.gold; ctx.lineWidth = 5;
+  ctx.beginPath(); ctx.arc(x + r, y + r, r, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath(); ctx.arc(x + r, y + r, 4, 0, Math.PI * 2); ctx.fill();
+  ctx.textBaseline = "middle";
+  ctx.font = "600 30px Archivo, Arial, sans-serif"; ctx.fillStyle = "#f2f5f3";
+  ctx.fillText(BRAND.name, x + r * 2 + 16, y + r + 1);
+  var w = ctx.measureText(BRAND.name).width;
+  ctx.font = "400 26px 'IBM Plex Sans', Arial, sans-serif"; ctx.fillStyle = "#8fa5a3";
+  ctx.fillText(BRAND.handle, x + r * 2 + 16 + w + 18, y + r + 1);
+  ctx.restore();
+}
 function makeCard(t, pid, done, fail){
   var body = t.text.replace(/https?:\/\/\S+/g, "").replace(/(^|\s)#[\wÀ-￿]+/g, "$1");
   if (state.footer.text) body = body.split(state.footer.text).join("");
@@ -639,6 +656,7 @@ function makeCard(t, pid, done, fail){
   ctx.fillStyle = "#f2f5f3";
   var y = 190 + Math.max(0, Math.round((room - lines.length * lh) / 2));
   lines.forEach(function(l){ ctx.fillText(l, pad, y); y += l === "" ? Math.round(lh * 0.5) : lh; });
+  drawBrand(ctx, pad, H - 78);
   c.toBlob(function(b){ b ? done(b) : fail("The picture could not be made."); }, "image/png");
 }
 function renderPlatform(){

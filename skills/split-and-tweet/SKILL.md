@@ -47,7 +47,9 @@ Each tweet must be 280 characters or less by X's count (a link counts as 23, an 
 ## 6. Images
 
 - Never hold a post back for an image. If an image cannot be made or attached, post the text without it.
-- For a very short tweet, make a simple card image (1600 x 900 PNG) drawn with code: a headline and the key line in large type. No logos, no photos of real people, no copied artwork, and nothing made to look like an official document.
+- For a very short tweet, make a simple card image (1600 x 900 PNG) drawn with code: a headline and the key line in large type. No other logos, no photos of real people, no copied artwork, and nothing made to look like an official document.
+- Brand mark: every picture we make ourselves (cards, charts, analysis images) carries the Alpha Circle mark, a gold ring with a dot, plus "Alpha Circle @AlphaCircleIN", small, in the bottom-left corner. The logo file is `assets/alpha-circle-logo.png`.
+- Never put the mark on someone else's work: a screenshot, a company filing, a news photo, another account's chart, or any picture we did not draw. Post those as they are and name the source.
 - For a tweet about price levels, draw a chart only from real price data from a connected data source. Never draw made-up price lines.
 - Attach images through Typefully's media upload. If the upload fails, send the image to the user in chat and post the text without it.
 
